@@ -69,3 +69,13 @@ test("without a PR the PR-only settings are left out", () => {
   const task = composeTask("p", { links, notes: "", autoComment: true, threshold: "high", follow: true });
   assert.doesNotMatch(task, /Auto comment|Follow PR|Notes/);
 });
+
+test("takeLinks moves finished URLs out of the box", async () => {
+  const { takeLinks } = await import("../links.js");
+  assert.deepEqual(takeLinks("https://github.com/o/r/pull/7", false), { urls: [], rest: "https://github.com/o/r/pull/7" });
+  assert.deepEqual(takeLinks("https://github.com/o/r/pull/7 ", false), { urls: ["https://github.com/o/r/pull/7"], rest: "" });
+  assert.deepEqual(takeLinks("https://github.com/o/r/pull/7", true), { urls: ["https://github.com/o/r/pull/7"], rest: "" });
+  assert.deepEqual(takeLinks("focus on auth, https://x.atlassian.net/browse/LP-1.\nhttps://e.com/a", true),
+    { urls: ["https://x.atlassian.net/browse/LP-1", "https://e.com/a"], rest: "focus on auth\n" });
+  assert.deepEqual(takeLinks("just notes", true), { urls: [], rest: "just notes" });
+});

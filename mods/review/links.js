@@ -58,3 +58,15 @@ export function composeTask(prompt, { links, notes, autoComment, threshold, foll
   }
   return `${prompt.trimEnd()}\n\n${lines.join("\n")}`;
 }
+
+// URLs ready to become chips: all of them after a paste, else those already followed by a separator.
+// Returns them with the text that stays in the box.
+export function takeLinks(text, pasted) {
+  const urls = [];
+  const rest = text.replace(/https?:\/\/[^\s<>"'(),]+(?=([\s,]|$))/gi, (url, after, offset) => {
+    if (!pasted && offset + url.length === text.length) return url;
+    urls.push(url.replace(/[.;:!?)\]>]+$/, ""));
+    return "";
+  });
+  return { urls, rest: urls.length ? rest.replace(/^[\s,]+/, "").replace(/[ \t,]{2,}/g, " ").replace(/[ \t]+$/gm, "") : text };
+}
