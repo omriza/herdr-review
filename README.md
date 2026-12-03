@@ -8,6 +8,12 @@ https://github.com/user-attachments/assets/6c667e19-d009-4baa-a684-23752d44369d
 
 Needs the Herdr desktop app.
 
+In Herdr, give your agent this:
+
+> Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/omriza/herdr-review
+
+It follows [`RECIPE.md`](RECIPE.md). Or by hand:
+
 ```sh
 git clone https://github.com/omriza/herdr-review && cd herdr-review
 ./install.sh          # copies; ./install.sh --link symlinks to this checkout

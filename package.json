@@ -7,7 +7,7 @@
   "license": "MIT",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test 'mods/review/test/*.test.mjs'",
+    "test": "node --test 'test/*.test.mjs'",
     "reload": "touch -h \"${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/review\""
   }
 }

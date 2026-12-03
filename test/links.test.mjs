@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recognize, parseInput, composeTask, hasPR, SEVERITIES } from "../links.js";
+import { recognize, parseInput, composeTask, hasPR, SEVERITIES } from "../mods/review/links.js";
 
 const kind = (url) => recognize(url).kind;
 
@@ -71,7 +71,7 @@ test("without a PR the PR-only settings are left out", () => {
 });
 
 test("takeLinks moves finished URLs out of the box", async () => {
-  const { takeLinks } = await import("../links.js");
+  const { takeLinks } = await import("../mods/review/links.js");
   assert.deepEqual(takeLinks("https://github.com/o/r/pull/7", false), { urls: [], rest: "https://github.com/o/r/pull/7" });
   assert.deepEqual(takeLinks("https://github.com/o/r/pull/7 ", false), { urls: ["https://github.com/o/r/pull/7"], rest: "" });
   assert.deepEqual(takeLinks("https://github.com/o/r/pull/7", true), { urls: ["https://github.com/o/r/pull/7"], rest: "" });
