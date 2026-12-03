@@ -2,6 +2,8 @@
 
 A [Herdr](https://herdr.dev) mod that starts a code-review agent from a dialog. Paste the PR, the Jira task and the design; the mod recognizes each link, appends the review settings to an editable prompt, and opens `claude` in the space you pick.
 
+https://github.com/user-attachments/assets/6c667e19-d009-4baa-a684-23752d44369d
+
 ## Install
 
 Needs the Herdr desktop app.
