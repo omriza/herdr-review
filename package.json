@@ -1,0 +1,13 @@
+{
+  "name": "herdr-review",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Herdr mod that starts a code-review agent from pasted PR, Jira and design links.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test 'mods/review/test/*.test.mjs'",
+    "reload": "touch -h \"${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/review\""
+  }
+}
