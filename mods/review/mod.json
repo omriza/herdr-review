@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "place": "none",
+  "title": "Review",
+  "overlay": { "kind": "dialog", "width": 640, "height": 860 },
+  "palette": [
+    { "title": "Review: start a review", "command": "mod.open", "args": { "name": "review" }, "words": "pr code review pull request" }
+  ]
+}
