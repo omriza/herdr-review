@@ -44,6 +44,8 @@ export default class Review extends View {
     this.links.on("focus", (_e, cx) => { this.linksFocused = true; cx.notify(); });
     this.links.on("blur", (_e, cx) => { this.linksFocused = false; cx.notify(); });
     this.prompt.on("change", (_e, cx) => cx.notify());
+    // The textareas swallow ⌘↵ before the root key handler; they report it as a secondary submit.
+    for (const box of [this.links, this.prompt]) box.on("submit", (e, cx) => { if (e.secondary) this.start(cx); });
     this.follow = load("follow", false);
     this.auto = load("autoComment", false);
     this.threshold = load("threshold", "high");
