@@ -6,7 +6,8 @@ import { run, props, closeOverlay, theme, spaces, exec, home, appHome, readTextF
 import { parseInput, composeTask, recognize, takeLinks } from "./links.js";
 
 const NEW = "new";
-const AGENT = ["claude"];
+const MODELS = [[null, "default"], ["fable", "Fable"], ["opus", "Opus"], ["sonnet", "Sonnet"]];
+const EFFORTS = [[null, "default"], ["low", "low"], ["medium", "med"], ["high", "high"], ["xhigh", "xhigh"], ["max", "max"]];
 const ICON = {
   "github-pr": "github", "github-issue": "github", "github-commit": "github", "github-file": "github",
   jira: "jira", confluence: "confluence", "claude-artifact": "artifact", notion: "notion",
@@ -50,6 +51,8 @@ export default class Review extends View {
     this.auto = load("autoComment", false);
     this.threshold = load("threshold", "high");
     this.defaultSpace = load("defaultSpace", null);
+    this.model = load("model", null);
+    this.effort = load("effort", null);
     this.target = spaces().some((s) => s.id === this.defaultSpace) ? this.defaultSpace : NEW;
     this.editingPrompt = false;
     this.pickingSpace = false;
@@ -144,12 +147,13 @@ export default class Review extends View {
         const tab = `review ${(pr ?? links[0]).name}`;
         const task = composeTask(this.prompt.value(), { links, notes, autoComment: this.auto, threshold: this.threshold, follow: this.follow });
         const checkout = pr ? await findCheckout(pr.repo) : null;
+        const argv = ["claude", ...(this.model ? ["--model", this.model] : []), ...(this.effort ? ["--effort", this.effort] : [])];
         if (target) {
-          run("tab.new", { space: target.id, name: tab, argv: AGENT, task, ...(checkout && !target.machine ? { folder: checkout } : {}) });
+          run("tab.new", { space: target.id, name: tab, argv, task, ...(checkout && !target.machine ? { folder: checkout } : {}) });
         } else {
           const folder = checkout ?? (pr ? await pickFolder({ prompt: `Where is ${pr.repo.owner}/${pr.repo.repo} checked out?` }) : home());
           if (!folder) { this.busy = false; return cx.notify(); }
-          run("space.new", { folder, tab, argv: AGENT, task, machine: "" });
+          run("space.new", { folder, tab, argv, task, machine: "" });
         }
         this.dismiss();
       } catch (error) {
@@ -228,18 +232,31 @@ export default class Review extends View {
         .child(this.toggle(on, pr)).child(div().text_color(t.foreground).child(label)))
       .child(div().flex_1())
       .child(right ?? div().text_size(11.5).text_color(t.dim).child(hint));
-    const segmented = h_flex().p(2).rounded(7).border(1).border_color(t.border).bg(t.background)
-      .when(!this.auto, (el) => el.opacity(0.45))
-      .children(THRESHOLDS.map(([value, text]) => div().id(`sev-${value}`).px(8).h(20).flex().items_center().rounded(5).text_size(11)
-        .when(this.threshold === value, (el) => el.bg(t.selected).text_color(t.foreground))
-        .when(this.threshold !== value, (el) => el.text_color(t.muted))
-        .when(pr && this.auto, (el) => el.cursor_pointer().on_click((_e, cx) => this.set("threshold", value, cx)))
-        .child(text)));
+    const segmented = this.segmented("sev", THRESHOLDS, "threshold", pr && this.auto).when(!this.auto, (el) => el.opacity(0.45));
     return v_flex().gap(8).p(12).rounded(8).border(1).border_color(t.border).bg(t.background)
       .when(!pr, (el) => el.opacity(0.55))
       .child(line("follow", this.follow, "Follow PR", "re-review new commits", (cx) => this.set("follow", !this.follow, cx)))
       .child(line("auto", this.auto, "Auto comment", "", (cx) => this.set("autoComment", !this.auto, cx), segmented))
       .when(!pr, (el) => el.child(div().text_size(11).text_color(t.dim).child("Paste a GitHub PR link to use these.")));
+  }
+
+  segmented(id, options, key, enabled) {
+    const t = theme();
+    return h_flex().p(2).rounded(7).border(1).border_color(t.border).bg(t.background)
+      .children(options.map(([value, text]) => div().id(`${id}-${value ?? "default"}`).px(8).h(20).flex().items_center().rounded(5).text_size(11)
+        .when(this[key] === value, (el) => el.bg(t.selected).text_color(t.foreground))
+        .when(this[key] !== value, (el) => el.text_color(t.muted))
+        .when(enabled, (el) => el.cursor_pointer().on_click((_e, cx) => this.set(key, value, cx)))
+        .child(text)));
+  }
+
+  agentPanel() {
+    const t = theme();
+    const row = (label, picker) => h_flex().gap(8).items_center().h(26)
+      .child(div().flex_1().text_color(t.foreground).child(label)).child(picker);
+    return v_flex().gap(8).p(12).rounded(8).border(1).border_color(t.border).bg(t.background)
+      .child(row("Model", this.segmented("model", MODELS, "model", true)))
+      .child(row("Effort", this.segmented("effort", EFFORTS, "effort", true)));
   }
 
   spacePicker() {
@@ -309,6 +326,7 @@ export default class Review extends View {
           .child(this.linksBox())
           .child(this.promptRow())
           .child(this.optionsPanel())
+          .child(this.agentPanel())
           .child(this.spacePicker()))
         .child(Scrollbar.vertical("body").absolute().inset_0()))
       .child(this.footer());

@@ -24,6 +24,7 @@ A 600×640 dialog (`mod.json` `overlay`) on the theme's `popover` color, 13px te
    - The links box: a rounded 8px box on `background`, border `accent` while focused and `input` otherwise. Recognized links sit at the top as chips (24px tall, `raised`, 12px radius): source icon, source label (11px `dim`), short name (12px), and a × that removes the chip. Under them a textarea (2 to 6 rows, growing) with the placeholder "Paste links (PR, Jira task, design) or notes…".
    - The prompt row: "Prompt" (11.5px semibold `muted`), "default · 5 steps" or "edited for this review" (`accent`), then Reset (only when edited) and Edit ▸ / Hide ▾ on the right. Edit shows the prompt in a 9-row textarea below.
    - The options panel (rounded 8px, `background`, `border`): "Follow PR" with a switch and "re-review new commits" (`dim`) at the right; "Auto comment" with a switch and a segmented threshold at the right: critical, high+, medium+, low+, all. Switches are 28×16, `accent` when on. Without a GitHub PR link the panel is at 55% opacity and says "Paste a GitHub PR link to use these."
+   - The agent panel (same look): "Model" with a segmented default, Fable, Opus, Sonnet; "Effort" with default, low, med, high, xhigh, max.
    - The space row: "Space" on the left, a 300px dropdown field on the right showing "＋ New space" or the space's name, with a hint: where a new space opens ("in ~/git/acme/payments", "asks for a folder", "in ~") or the space's machine and branch. Open, it lists New space and every space below it (28px rows, ★ on the default).
 3. **Footer**, bordered above on black at 12% alpha: "★ default space: X" (`dim`), or "☆ make X the default" (`muted`, clickable); any error in `blocked`; Cancel; and Start Review on `solid` with a "⌘↵" keycap.
 
@@ -32,10 +33,11 @@ A 600×640 dialog (`mod.json` `overlay`) on the theme's `popover` color, 13px te
 - Opened by the palette entry "Review: start a review" (`mod.open {name: "review"}`). The links box has the keyboard.
 - Pasting (a change that adds more than one character) turns every URL in the box into a chip; while typing, a URL becomes a chip once a space or comma follows it. Duplicates are skipped. Trailing punctuation is trimmed. What's left in the box is notes.
 - Recognized sources and chip names: GitHub PR/issue (`<repo> #<n>`), commit (`<repo> @<sha7>`), file (file name); Jira `browse/KEY-n` or `selectedIssue=KEY-n`; Confluence (page title); Claude artifact; Notion (title without the id); Google Docs (doc, sheet, slides); Linear (`KEY-n`); Slack (thread); anything else (host).
-- Follow PR, Auto comment and the threshold apply only when a GitHub PR link is present; they're remembered in `localStorage` (`follow`, `autoComment`, `threshold`), as is the default space (`defaultSpace`, null for New space).
-- ⌘↵ or Start Review: compose the task, then
+- Follow PR, Auto comment and the threshold apply only when a GitHub PR link is present; they're remembered in `localStorage` (`follow`, `autoComment`, `threshold`), as are `model` and `effort` (null for default) and the default space (`defaultSpace`, null for New space).
+- ⌘↵ (also inside the text boxes, via their `submit` event) or Start Review: compose the task, then
   - an existing space: `tab.new {space, name: "review <name>", argv: ["claude"], task}`, plus `folder` = the PR repo's local clone when the space is on this machine and the clone exists;
   - New space: `space.new {folder, tab: "review <name>", argv: ["claude"], task, machine: ""}`, where folder is the clone, else a `pickFolder` prompt when there's a PR (cancel aborts), else home.
+  - `argv` is `claude`, plus `--model <model>` and `--effort <effort>` when not default.
   - `<name>` is the first PR chip's name, else the first link's. The dialog closes. Errors stay in the footer.
 - The task is the prompt text, a `---` line, then:
   ```
