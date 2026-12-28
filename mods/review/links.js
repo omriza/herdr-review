@@ -52,10 +52,8 @@ export const hasPR = (links) => links.some((l) => l.kind === "github-pr");
 export function composeTask(prompt, { links, notes, autoComment, threshold, follow }) {
   const lines = ["---", "Review settings:", "- Links:", ...links.map((l) => `  - ${l.kind}: ${l.url}`)];
   if (notes) lines.push(`- Notes: ${notes}`);
-  if (hasPR(links)) {
-    lines.push(autoComment ? `- Auto comment: on, threshold: ${threshold}` : "- Auto comment: off");
-    lines.push(`- Follow PR: ${follow ? "on" : "off"}`);
-  }
+  lines.push(autoComment ? `- Auto comment: on, threshold: ${threshold}` : "- Auto comment: off");
+  lines.push(`- Follow PR: ${follow ? "on" : "off"}`);
   return `${prompt.trimEnd()}\n\n${lines.join("\n")}`;
 }
 

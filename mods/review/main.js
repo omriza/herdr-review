@@ -228,16 +228,15 @@ export default class Review extends View {
     const t = theme();
     const pr = Boolean(this.pr());
     const line = (id, on, label, hint, onClick, right) => h_flex().id(id).gap(8).items_center().h(26)
-      .child(h_flex().gap(8).items_center().when(pr, (el) => el.cursor_pointer().on_click((_e, cx) => onClick(cx)))
-        .child(this.toggle(on, pr)).child(div().text_color(t.foreground).child(label)))
+      .child(h_flex().gap(8).items_center().cursor_pointer().on_click((_e, cx) => onClick(cx))
+        .child(this.toggle(on, true)).child(div().text_color(t.foreground).child(label)))
       .child(div().flex_1())
       .child(right ?? div().text_size(11.5).text_color(t.dim).child(hint));
-    const segmented = this.segmented("sev", THRESHOLDS, "threshold", pr && this.auto).when(!this.auto, (el) => el.opacity(0.45));
+    const segmented = this.segmented("sev", THRESHOLDS, "threshold", this.auto).when(!this.auto, (el) => el.opacity(0.45));
     return v_flex().gap(8).p(12).rounded(8).border(1).border_color(t.border).bg(t.background)
-      .when(!pr, (el) => el.opacity(0.55))
       .child(line("follow", this.follow, "Follow PR", "re-review new commits", (cx) => this.set("follow", !this.follow, cx)))
       .child(line("auto", this.auto, "Auto comment", "", (cx) => this.set("autoComment", !this.auto, cx), segmented))
-      .when(!pr, (el) => el.child(div().text_size(11).text_color(t.dim).child("Paste a GitHub PR link to use these.")));
+      .when(!pr, (el) => el.child(div().text_size(11).text_color(t.dim).child("No PR link yet: these apply to a PR the agent finds in the links.")));
   }
 
   segmented(id, options, key, enabled) {

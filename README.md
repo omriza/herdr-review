@@ -26,7 +26,7 @@ Command palette: **Review: start a review**.
 - **Links**: any number, any separator. Recognized: GitHub PRs, issues, commits and files, Jira, Confluence, Claude artifacts, Notion, Google Docs, Linear, Slack. Text that isn't a link goes to the agent as notes.
 - **Prompt**: the default lives in `mods/review/prompt.md`; edits in the dialog apply to that run only.
 - **Follow PR**: the agent keeps watching the PR and re-reviews new commits.
-- **Auto comment** with a threshold: comments at or above it are posted inline without asking; the agent asks about the rest. Both need a GitHub PR link.
+- **Auto comment** with a threshold: comments at or above it are posted inline without asking; the agent asks about the rest. Without a GitHub PR link they apply to a PR the agent finds in the other links (e.g. a Slack thread).
 - **Space**: an existing space, or a new one in the PR repo's local clone (`~/git/*/<repo>` matched by its `origin`; otherwise a folder picker). "set as default" remembers the choice.
 - `⌘↵` starts, `esc` closes.
 

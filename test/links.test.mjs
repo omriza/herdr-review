@@ -64,10 +64,11 @@ Review settings:
     /- Auto comment: off\n- Follow PR: off$/);
 });
 
-test("without a PR the PR-only settings are left out", () => {
-  const { links } = parseInput("https://x.atlassian.net/browse/LP-1");
+test("without a PR link the PR settings still go to the agent", () => {
+  const { links } = parseInput("https://acme.slack.com/archives/C1/p2");
   const task = composeTask("p", { links, notes: "", autoComment: true, threshold: "high", follow: true });
-  assert.doesNotMatch(task, /Auto comment|Follow PR|Notes/);
+  assert.match(task, /- Auto comment: on, threshold: high\n- Follow PR: on$/);
+  assert.doesNotMatch(task, /Notes/);
 });
 
 test("takeLinks moves finished URLs out of the box", async () => {

@@ -23,7 +23,7 @@ A 600×640 dialog (`mod.json` `overlay`) on the theme's `popover` color, 13px te
 2. **Body**, scrolling, 18px side padding, 14px gaps:
    - The links box: a rounded 8px box on `background`, border `accent` while focused and `input` otherwise. Recognized links sit at the top as chips (24px tall, `raised`, 12px radius): source icon, source label (11px `dim`), short name (12px), and a × that removes the chip. Under them a textarea (2 to 6 rows, growing) with the placeholder "Paste links (PR, Jira task, design) or notes…".
    - The prompt row: "Prompt" (11.5px semibold `muted`), "default · 5 steps" or "edited for this review" (`accent`), then Reset (only when edited) and Edit ▸ / Hide ▾ on the right. Edit shows the prompt in a 9-row textarea below.
-   - The options panel (rounded 8px, `background`, `border`): "Follow PR" with a switch and "re-review new commits" (`dim`) at the right; "Auto comment" with a switch and a segmented threshold at the right: critical, high+, medium+, low+, all. Switches are 28×16, `accent` when on. Without a GitHub PR link the panel is at 55% opacity and says "Paste a GitHub PR link to use these."
+   - The options panel (rounded 8px, `background`, `border`): "Follow PR" with a switch and "re-review new commits" (`dim`) at the right; "Auto comment" with a switch and a segmented threshold at the right: critical, high+, medium+, low+, all. Switches are 28×16, `accent` when on. Without a GitHub PR link the panel stays usable and says "No PR link yet: these apply to a PR the agent finds in the links."
    - The agent panel (same look): "Model" with a segmented default, Fable, Opus, Sonnet; "Effort" with default, low, med, high, xhigh, max.
    - The space row: "Space" on the left, a 300px dropdown field on the right showing "＋ New space" or the space's name, with a hint: where a new space opens ("in ~/git/acme/payments", "asks for a folder", "in ~") or the space's machine and branch. Open, it lists New space and every space below it (28px rows, ★ on the default).
 3. **Footer**, bordered above on black at 12% alpha: "★ default space: X" (`dim`), or "☆ make X the default" (`muted`, clickable); any error in `blocked`; Cancel; and Start Review on `solid` with a "⌘↵" keycap.
@@ -33,7 +33,7 @@ A 600×640 dialog (`mod.json` `overlay`) on the theme's `popover` color, 13px te
 - Opened by the palette entry "Review: start a review" (`mod.open {name: "review"}`). The links box has the keyboard.
 - Pasting (a change that adds more than one character) turns every URL in the box into a chip; while typing, a URL becomes a chip once a space or comma follows it. Duplicates are skipped. Trailing punctuation is trimmed. What's left in the box is notes.
 - Recognized sources and chip names: GitHub PR/issue (`<repo> #<n>`), commit (`<repo> @<sha7>`), file (file name); Jira `browse/KEY-n` or `selectedIssue=KEY-n`; Confluence (page title); Claude artifact; Notion (title without the id); Google Docs (doc, sheet, slides); Linear (`KEY-n`); Slack (thread); anything else (host).
-- Follow PR, Auto comment and the threshold apply only when a GitHub PR link is present; they're remembered in `localStorage` (`follow`, `autoComment`, `threshold`), as are `model` and `effort` (null for default) and the default space (`defaultSpace`, null for New space).
+- Follow PR, Auto comment and the threshold always go to the agent, which applies them to the PR it finds in the links when none is pasted directly; they're remembered in `localStorage` (`follow`, `autoComment`, `threshold`), as are `model` and `effort` (null for default) and the default space (`defaultSpace`, null for New space).
 - ⌘↵ (also inside the text boxes, via their `submit` event) or Start Review: compose the task, then
   - an existing space: `tab.new {space, name: "review <name>", argv: ["claude"], task}`, plus `folder` = the PR repo's local clone when the space is on this machine and the clone exists;
   - New space: `space.new {folder, tab: "review <name>", argv: ["claude"], task, machine: ""}`, where folder is the clone, else a `pickFolder` prompt when there's a PR (cancel aborts), else home.
@@ -49,8 +49,8 @@ A 600×640 dialog (`mod.json` `overlay`) on the theme's `popover` color, 13px te
   - Auto comment: on, threshold: high
   - Follow PR: on
   ```
-  Notes only when there are some; the last two lines only when a PR link is present ("Auto comment: off" when off).
-- `prompt.md` is the default prompt, read when the dialog opens: read every link first, rank comments by severity (critical, high, medium, low, nit) with effort (low / med / high), file:line, problem and fix; post at or above the threshold without asking when Auto comment is on and ask about the rest (ask about all when off); when Follow PR is on keep watching for new commits after its turn ends and re-review only what changed; never modify the local checkout (use a separate worktree); end every pass with a summary.
+  Notes only when there are some ("Auto comment: off" when off).
+- `prompt.md` is the default prompt, read when the dialog opens: without a github-pr link, find the PR in the other links (ask if none or several); read every link first, rank comments by severity (critical, high, medium, low, nit) with effort (low / med / high), file:line, problem and fix; post at or above the threshold without asking when Auto comment is on and ask about the rest (ask about all when off); when Follow PR is on keep watching for new commits after its turn ends and re-review only what changed; never modify the local checkout (use a separate worktree); end every pass with a summary.
 
 ## Built from
 
@@ -71,5 +71,5 @@ A 600×640 dialog (`mod.json` `overlay`) on the theme's `popover` color, 13px te
 - `herdr-app check ~/.config/herdr-app/mods/review` passes and `npm test` passes.
 - The palette entry opens the dialog with the links box focused.
 - Pasting a PR, a Jira and a Notion link shows three chips with the right names; × removes one.
-- Follow PR and Auto comment are dimmed until a PR link is present.
+- Follow PR and Auto comment can be set with only a Slack link pasted, and the composed task carries them.
 - With a PR whose repo is cloned under `~/git`, New space shows "in <that clone>", and Start Review opens a space there with a tab named "review <repo> #<n>" running `claude` with the composed task.

@@ -1,4 +1,4 @@
-Review the pull request in the review settings below. Use the other links (the Jira task, the design, any other context) to judge whether the change does what was asked and fits the design, not only whether the code is correct.
+Review the pull request in the review settings below. If no github-pr link is listed, find the PR in the other links (a Slack thread, a Jira task, a doc) and review that one with the same settings; if you find none or more than one, ask me which to review. Use the other links (the Jira task, the design, any other context) to judge whether the change does what was asked and fits the design, not only whether the code is correct.
 
 1. Read everything first: the PR diff, description and existing review comments, then each linked task and document. Don't modify my local checkout; if you need the PR's code on disk, use a separate git worktree.
 2. List your review comments ordered by severity (critical, high, medium, low, nit). For each give: severity, effort to address (low / med / high), file:line where it applies, the problem, and the suggested fix. Skip anything already raised in an existing comment.
